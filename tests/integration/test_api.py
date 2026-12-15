@@ -25,7 +25,10 @@ def test_session_stream_and_ws(client):
     r = client.post("/v1/sessions", json={"user_id": u})
     assert r.status_code == 200
     body = r.json()
-    assert 1 <= len(body["targets"]) <= 5 and body["scene_id"] == "cafe_london"
+    assert 1 <= len(body["targets"]) <= 5 and body["scene_title"] and body["steps"] >= 2
+    from birdcoach.agent.scenes import SCENES
+
+    assert body["scene_id"] in {*SCENES, "word_practice"}  # chosen from the learner's words, not always the cafe
     sid = body["session_id"]
     with client.stream("GET", f"/v1/tutor/{sid}/stream") as s:
         lines = [x for x in s.iter_lines() if x]
@@ -33,14 +36,17 @@ def test_session_stream_and_ws(client):
     end = json.loads(lines[-1][6:])
     assert end["critic"]["cefr_pass"] and end["latency_ms"]["first_token"] < 900
     with client.websocket_connect(f"/v1/tutor/{sid}") as ws:
-        ws.send_json({"reply": "A coffee, please"})
+        first = (body["lab_words"] or [None])[0]
+        ws.send_json({"reply": f"I see the {first}" if body["scene_id"] == "word_practice" else "A coffee, please"})
         frames = []
         while True:
             m = ws.receive_json()
             frames.append(m)
             if m["type"] == "turn_end":
                 break
-    assert frames[-1]["feedback"]["is_correct"] is True
+    assert frames[-1]["feedback"] is not None  # the reply was graded against the first beat of whichever scene was planned
+    if body["scene_id"] == "word_practice":
+        assert frames[-1]["feedback"]["is_correct"] is True
 
 
 def test_unknown_session_and_validation(client):

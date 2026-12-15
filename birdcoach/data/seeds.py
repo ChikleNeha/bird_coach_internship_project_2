@@ -198,6 +198,23 @@ idea|n|ct|A1|tutor|
 way|n|ct|A1|tutor|ways
 thing|n|ct|A1|tutor|
 hand|n|ct|A1|tutor|
+tell|v|-|A1|tutor|tells,tell
+start|v|-|A1|tutor|starts,start
+name|n|ct|A1|tutor|
+question|n|ct|A1|tutor|
+place|n|ct|A1|tutor|
+number|n|ct|A1|tutor|
+job|n|ct|A1|tutor|
+reason|n|ct|A1|tutor|
+example|n|ct|A1|tutor|
+verb|n|ct|A1|tutor|
+short|adj|-|A1|tutor|
+sentence|n|ct|A1|tutor|
+bridge|n|ct|A2|tutor|
+work|v|-|A2|tutor|works,work
+left|adv|-|A2|tutor|
+right|adv|-|A2|tutor|
+straight|adv|-|A2|tutor|
 try|v|-|A1|tutor|tries,try
 read|v|-|A1|tutor|reads,read
 word|n|ct|A1|tutor|
@@ -208,7 +225,7 @@ scene|n|ct|A1|tutor|
 drink_n|n|ct|A1|tutor|
 cafe|n|ct|A1|tutor|
 """
-TUTOR_FUNCTION = ("english started politely other almost great perfect again anything else next very good let's it's that's here's i'm you're what's "
+TUTOR_FUNCTION = ("if english started politely other almost great perfect again anything else next very good let's it's that's here's i'm you're what's "
                   "isn't aren't don't doesn't right wrong first")
 
 # Mentor-style skill rule table: lemma overrides first, then POS, then tag patterns, then topic skill.

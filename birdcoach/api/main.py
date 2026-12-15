@@ -62,7 +62,7 @@ def create_app(settings: Settings | None = None, provider: Any = None, demo_reba
         c.sessions[s.session_id] = s
         diag_targets = [TargetView(lemma=t.lemma, p_now=t.p_now, half_life_h=t.half_life_h, delta_t_h=t.delta_t_h) for t in s.targets]
         es = sum(t.p_now for t in s.targets) / max(1, len(s.targets))
-        return SessionOut(session_id=s.session_id, user_id=s.user_id, cefr_level=s.cefr, scene_id=s.scene_id, targets=diag_targets,
+        return SessionOut(session_id=s.session_id, user_id=s.user_id, cefr_level=s.cefr, scene_id=s.scene_id, scene_title=s.title, steps=len(s.beats) - 1, roleplay_words=s.roleplay_words, lab_words=s.lab_words, targets=diag_targets,
                           expected_success=es, cold_start=known is None or known.n_events < 20,
                           grammar_notes=[n.note_id for n in s.notes], model_version=c.version)
 

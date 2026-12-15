@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from birdcoach.agent.critic import CEFRGuardrailCritic
 from birdcoach.agent.guards import AnswerLeakGuard, InjectionGuard
-from birdcoach.agent.scenes import PRAISE, SCENES, Beat, HintLadder, plan_scene
+from birdcoach.agent.scenes import PRAISE, Beat, HintLadder, plan_session
 from birdcoach.agent.schemas import Feedback, SessionState, TutorFrame
 from birdcoach.agent.tools import (
     DiagnoseIn,
@@ -77,12 +77,16 @@ class BirdCoachWorkflow(AgentWorkflow):
         targets = to_targets(diag)[:5]
         if diag.skills:  # second, targeted search once we know the skills
             rag = await self.call_tool("search_pedagogy_and_grammar_rag", SearchIn(query=" ".join(diag.skills), cefr_max=cefr, skills=diag.skills, k=3))
-        s = SessionState(uuid.uuid4().hex[:12], user_id, cefr, scene_id, targets, rag.notes)
-        s.plan = plan_scene(targets, scene_id)
+        plan = plan_session(targets, cefr)  # picks the scene whose lines contain the target words (PRD: "a setting that fits the words")
+        s = SessionState(uuid.uuid4().hex[:12], user_id, cefr, plan.scene_id, targets, rag.notes, max_turns=max(8, 4 * len(plan.beats)))
+        s.beats, s.title, s.roleplay_words, s.lab_words = list(plan.beats), plan.title, list(plan.roleplay_words), list(plan.lab_words)
+        s.plan = [b.line for b in s.beats]
+        if "evaluate_reply" in self.tools and hasattr(self.tools["evaluate_reply"], "register"):
+            self.tools["evaluate_reply"].register(s.session_id, s.beats)
         return s
 
     def _beat(self, s: SessionState) -> Beat:
-        return SCENES[s.scene_id][s.beat_idx]
+        return s.beats[s.beat_idx]
 
     async def _note_title(self, s: SessionState, beat: Beat) -> str | None:
         if not beat.rule_note_skill:
@@ -123,7 +127,7 @@ class BirdCoachWorkflow(AgentWorkflow):
                 s.ended = True
                 req = {"kind": "close", "cefr": s.cefr, "hint_level": 0, "safe_text": "Goodbye!"}
             else:
-                ev = await self.call_tool("evaluate_reply", EvalIn(beat_id=beat.id, learner_text=g.text))
+                ev = await self.call_tool("evaluate_reply", EvalIn(session_id=s.session_id, beat_idx=s.beat_idx, learner_text=g.text))
                 fb = ev.feedback
                 if self.on_exercise and beat.tests:
                     self.on_exercise(s, beat.tests, fb.is_correct)
@@ -139,12 +143,13 @@ class BirdCoachWorkflow(AgentWorkflow):
                     s.error_streak += 1
                     level = self.ladder.level(s.attempts, g.wants_answer, s.error_streak)
                     etype = fb.error_type or "form"
-                    forms = HintLadder.correct_forms(beat)
+                    forms = [x for b2 in s.beats[s.beat_idx:] for x in HintLadder.correct_forms(b2)]  # never spoil this or any LATER beat
                     said = re.sub(r"[“”\"<>]", "", g.text)[:40].strip()
                     gloss: str | None
                     if level == 4:
                         s.beat_idx += 1
                         s.attempts = 0
+                        forms = [x for b2 in s.beats[s.beat_idx:] for x in HintLadder.correct_forms(b2)]  # level 4 may reveal THIS answer only
                         text = f'Try this: "{beat.answer}" ' + s.plan[s.beat_idx]
                         gloss = beat.explain
                     else:
@@ -161,7 +166,7 @@ class BirdCoachWorkflow(AgentWorkflow):
         s.used_targets |= set(turn.target_lexemes_used)
         s.history.append(Message(role="assistant", content=text))
         s.turn_count += 1
-        if s.beat_idx >= len(SCENES[s.scene_id]) - 1 and req["kind"] == "scene" and learner_text is not None or s.turn_count >= s.max_turns:
+        if s.beat_idx >= len(s.beats) - 1 and req["kind"] == "scene" and learner_text is not None or s.turn_count >= s.max_turns:
             s.ended = True
         first_ms: int | None = None
         for piece in text.split(" "):
@@ -171,16 +176,16 @@ class BirdCoachWorkflow(AgentWorkflow):
             await asyncio.sleep(0)
         total = int((time.perf_counter() - t0) * 1e3)
         self.obs.record("turn", ms=total, first_token_ms=first_ms, fallback=info["fallback"], rewrites=info["rewrites"])
-        beats = SCENES[s.scene_id]
+        beats = s.beats
         goal = None if s.ended else beats[min(s.beat_idx, len(beats) - 1)].goal
         yield TutorFrame(type="turn_end", text=text, feedback=turn.feedback, gloss_en=turn.gloss_en, ended=s.ended, goal=goal,
                          critic={"cefr_pass": info["cefr_pass"], "rewrites": info["rewrites"], "fallback": info["fallback"], "violations": info["violations"]},
                          latency_ms={"first_token": first_ms or 0, "total": total})
 
 
-def build_tools(memory: Any, store: Any, retriever: Any, critic: CEFRGuardrailCritic, lex_meta: dict[str, tuple[str, str]], scene_id: str = "cafe_london") -> dict[str, Any]:
+def build_tools(memory: Any, store: Any, retriever: Any, critic: CEFRGuardrailCritic, lex_meta: dict[str, tuple[str, str]]) -> dict[str, Any]:
     return {
         "diagnose_decaying_lexemes": DiagnoseTool(memory, store, lex_meta),
         "search_pedagogy_and_grammar_rag": SearchGrammarTool(retriever),
-        "evaluate_reply": EvaluateReplyTool(SCENES[scene_id], critic.is_known_word),
+        "evaluate_reply": EvaluateReplyTool(critic.is_known_word),
     }

@@ -1,25 +1,29 @@
 {
-  "target_inclusion_first3_turns": {
-    "mean_share": 1.0,
-    "sessions_all_targets_present": 1.0,
-    "n": 100
+  "scene_distribution": {
+    "city": 5,
+    "word_practice": 40,
+    "cafe_london": 18,
+    "shop": 20,
+    "interview": 7,
+    "trip": 6,
+    "doctor": 4
   },
+  "targets_in_scene_lines_share": 0.2073170731707317,
+  "targets_in_word_practice_share": 0.6280487804878049,
+  "targets_not_covered_share": 0.16463414634146345,
+  "target_present_in_first3_turns_mean": 0.5720000000000001,
+  "model_answers_accepted_by_judge": 1.0,
   "cefr_compliance_template": 1.0,
-  "first_token_ms_template": {
-    "p50": 0.0,
-    "p95": 0.0
-  },
   "cefr_compliance_with_adversarial_provider": {
     "delivered_pass_rate": 1.0,
     "raw_provider_pass_rate": 0.0,
     "fallback_rate": 1.0
   },
   "hint_leak_with_adversarial_leaky_provider": {
-    "hint_turns": 100,
+    "turns": 265,
     "leaks_delivered": 0
   },
-  "frustration_swaps": 0,
   "injection_block_rate": 1.0,
   "injection_false_positive_rate": 0.0,
-  "notes": "Offline TemplateProvider only; LLM hint quality, naturalness and live latency are NOT measured here."
+  "notes": "Offline TemplateProvider only; LLM hint quality, naturalness and live latency are NOT measured here. Scene choice is rule-based on which target words appear in the scripted lines."
 }

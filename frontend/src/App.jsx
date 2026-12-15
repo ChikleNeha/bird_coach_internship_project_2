@@ -3,7 +3,6 @@ import { createSession, listLearners, streamTurn } from "./api.js";
 import Bird from "./Bird.jsx";
 import { Bubble, Button, Hearts, ProgressBar, StrengthBar } from "./ui.jsx";
 
-const TOTAL_STEPS = 3;
 const AVATARS = ["bg-feather", "bg-macaw", "bg-bee", "bg-cardinal", "bg-purple-500", "bg-orange-400"];
 
 export default function App() {
@@ -100,11 +99,17 @@ function Intro({ session, onBack, onGo }) {
         <p className="font-semibold text-wolf">
           Level {session.cefr_level} · {session.cold_start ? "new learner starter words" : "picked from what you are about to forget"}
         </p>
+        <div className="mt-3 rounded-xl bg-macaw-light px-4 py-2 font-extrabold text-macaw-dark">Today: {session.scene_title}</div>
       </div>
       <div className="mt-6 grid gap-3">
         {session.targets.map((t) => (
           <div key={t.lemma} className="flex items-center gap-4 rounded-2xl border-2 border-swan p-4">
-            <div className="w-32 text-xl font-black text-eel">{t.lemma}</div>
+            <div className="w-32">
+              <div className="text-xl font-black text-eel">{t.lemma}</div>
+              <div className="text-[11px] font-extrabold uppercase tracking-wide text-hare">
+                {session.roleplay_words?.includes(t.lemma) ? "In the scene" : session.lab_words?.includes(t.lemma) ? "Word practice" : "Review"}
+              </div>
+            </div>
             <StrengthBar p={t.p_now} />
           </div>
         ))}
@@ -179,7 +184,7 @@ function Lesson({ session, stats, setStats, onQuit, onDone }) {
     turn(t);
   };
 
-  const progress = Math.min(1, stats.steps / TOTAL_STEPS);
+  const progress = Math.min(1, stats.steps / Math.max(1, session.steps));
   const next = () => { const last = panel?.last; setPanel(null); if (last) onDone(); };
 
   return (
@@ -191,7 +196,7 @@ function Lesson({ session, stats, setStats, onQuit, onDone }) {
       </header>
 
       <main className="flex-1 overflow-y-auto px-5 pb-6">
-        <h2 className="mb-4 mt-2 text-2xl font-extrabold">Order a coffee at Sun Cafe</h2>
+        <h2 className="mb-4 mt-2 text-2xl font-extrabold">{session.scene_title}</h2>
         <div className="flex flex-col gap-4">
           {msgs.map((m, i) => (
             <Bubble key={i} from={m.from}>

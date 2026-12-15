@@ -24,6 +24,10 @@ class SessionOut(BaseModel):
     user_id: str
     cefr_level: str
     scene_id: str
+    scene_title: str
+    steps: int
+    roleplay_words: list[str]
+    lab_words: list[str]
     targets: list[TargetView]
     expected_success: float
     cold_start: bool

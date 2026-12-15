@@ -28,7 +28,7 @@ beforeEach(() => {
   globalThis.EventSource = FakeEventSource;
   globalThis.fetch = async (url) => {
     if (String(url).startsWith("/v1/learners")) return { ok: true, json: async () => [{ user_id: "u_demo1", cefr_level: "A1" }, { user_id: "u_demo2", cefr_level: "B1" }] };
-    return { ok: true, json: async () => ({ session_id: "s1", cefr_level: "A1", cold_start: false, targets: [{ lemma: "bill", p_now: 0.2 }, { lemma: "pay", p_now: 0.9 }] }) };
+    return { ok: true, json: async () => ({ session_id: "s1", cefr_level: "A1", cold_start: false, scene_title: "Order a coffee at Sun Cafe", steps: 3, roleplay_words: ["bill"], lab_words: ["pay"], targets: [{ lemma: "bill", p_now: 0.2 }, { lemma: "pay", p_now: 0.9 }] }) };
   };
 });
 

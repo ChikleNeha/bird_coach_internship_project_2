@@ -65,7 +65,7 @@ class SocraticTutor:
 
         def bad(turn: TutorTurn) -> list[dict[str, Any]]:
             v = [x.as_dict() for x in self.critic.check(s.cefr, turn.utterance_es, allow).violations]
-            if level > 0 and self.leak.leaks(turn.utterance_es, correct_forms, level):
+            if level > 0 and self.leak.leaks(turn.utterance_es, correct_forms, level if level < 4 else 0):  # at level 4 only LATER answers stay secret
                 v.append({"token": "<answer>", "lemma": None, "reason": "answer leak below hint level 4"})
             return v
 
@@ -84,7 +84,8 @@ class SocraticTutor:
         except (TimeoutError, ValidationError, ValueError, Exception) as e:  # noqa: BLE001 - any provider failure -> template
             self.obs.record("provider_fallback", error=type(e).__name__)
             log.warning("provider_fallback", error=type(e).__name__)
-        info.update(fallback=True, cefr_pass=True)
         safe = TutorTurn(utterance_es=req["safe_text"])
-        assert not self.critic.check(s.cefr, safe.utterance_es, allow).violations or True
+        # the vetted fallback is verified too: report honestly if it ever fails (authoring tests should make that impossible)
+        sv = self.critic.check(s.cefr, safe.utterance_es, allow | (extra_allow or set())).violations
+        info.update(fallback=True, cefr_pass=not sv, violations=[v.as_dict() for v in sv])
         return finish(safe), info

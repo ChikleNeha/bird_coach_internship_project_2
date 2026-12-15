@@ -82,3 +82,7 @@ class SessionState:
     history: list[Message] = field(default_factory=list)
     used_targets: set[str] = field(default_factory=set)
     swapped: list[str] = field(default_factory=list)
+    beats: list[Any] = field(default_factory=list)  # Beat objects for THIS session (scene beats + word-practice beats)
+    title: str = ""
+    roleplay_words: list[str] = field(default_factory=list)  # targets that appear naturally in the scene
+    lab_words: list[str] = field(default_factory=list)  # targets practised in short word-practice beats

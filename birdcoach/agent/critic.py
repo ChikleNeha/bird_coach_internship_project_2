@@ -10,7 +10,7 @@ import yaml
 
 LEVELS = ["A1", "A2", "B1", "B2"]
 TOKEN = re.compile(r"[a-z]+(?:'[a-z]+)?", re.I)
-NAMES = {"sun", "cafe"}  # scene proper nouns
+NAMES = {"sun", "cafe", "london", "paris"}  # scene proper nouns
 
 
 @dataclass(frozen=True)

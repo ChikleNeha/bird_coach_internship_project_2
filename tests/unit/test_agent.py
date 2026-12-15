@@ -7,7 +7,7 @@ from birdcoach.agent.critic import CEFRGuardrailCritic
 from birdcoach.agent.guards import AnswerLeakGuard, InjectionGuard
 from birdcoach.agent.providers.fake import FakeProvider, TemplateProvider
 from birdcoach.agent.providers.http import AnthropicProvider, OpenAIProvider
-from birdcoach.agent.scenes import CAFE_LONDON, HintLadder, evaluate_reply, plan_scene
+from birdcoach.agent.scenes import CAFE_LONDON, SCENES, HintLadder, evaluate_reply, lab_beat, plan_session
 from birdcoach.agent.schemas import SessionState, TargetWord, TutorTurn
 from birdcoach.agent.workflow import AgentWorkflow, BirdCoachWorkflow, ToolBudgetExceeded
 from birdcoach.core.protocols import Message
@@ -28,19 +28,29 @@ def test_critic_blocks_above_level_and_blocked_grammar(critic):
     assert critic.check("A1", "It's a nice cafe, isn't it?").passed  # contractions tokenised as one word
 
 
-def test_every_scripted_line_hint_and_answer_is_a1_safe(critic):
-    for b in CAFE_LONDON:
+def _all_beats():
+    for sc in SCENES.values():
+        for b in sc.beats:
+            yield sc.level, sc.id, b
+    for pos, w in (("n", "bridge"), ("vblex", "visit"), ("adj", "small"), ("n", "cup"), ("vblex", "eat"), ("adj", "hot")):  # cup/eat/hot = the example words
+        yield "A1", "lab", lab_beat(TargetWord("1", w, .3, pos=pos))
+
+
+def test_every_scripted_line_hint_and_answer_is_level_safe(critic):
+    """Authoring-time check: every scripted tutor line / hint / model answer passes the critic at the scene's level."""
+    for level, sid, b in _all_beats():
+        w = b.params.get("lemma", "")
         texts = [b.line, b.answer, *[h.say.replace("{said}", "x") for hs in b.hints.values() for h in hs]]
         for t in filter(None, texts):
-            r = critic.check("A1", t, {"x"})
-            assert r.passed, (b.id, t, [v.token for v in r.violations])
+            r = critic.check(level, t, {"x", w})
+            assert r.passed, (sid, b.id, t, [v.token for v in r.violations])
 
 
 def test_hints_carry_an_idea_and_never_contain_the_answer():
     from birdcoach.agent.guards import AnswerLeakGuard
 
     lg = AnswerLeakGuard()
-    for b in (x for x in CAFE_LONDON if x.tests):  # the closing beat takes no answer
+    for _lvl, _sid, b in (x for x in _all_beats() if x[2].tests):  # the closing beat takes no answer
         for etype, hs in b.hints.items():
             assert len(hs) == 3
             for lvl, h in enumerate(hs, 1):
@@ -66,12 +76,46 @@ def test_wrong_answers_get_a_specific_error_type(critic, beat, text, etype):
     assert not fb.is_correct and fb.error_type == etype
 
 
-def test_plan_scene_spotlights_missing_targets_in_first_three_beats(critic):
-    ts = [TargetWord("1", "fork", .2, pos="n", gender="ct"), TargetWord("2", "milk", .3, pos="n", gender="unc"), TargetWord("3", "big", .4, pos="adj"), TargetWord("4", "apple", .3, pos="n", gender="ct")]
-    lines = plan_scene(ts)
-    for t in ts:
-        assert any(t.lemma in ln for ln in lines[:3])
-    assert all(critic.check("A1", ln, {t.lemma for t in ts}).passed for ln in lines)
+def T(lemma, pos="n", gender="none"):
+    return TargetWord(lemma, lemma, .3, pos=pos, gender=gender)
+
+
+@pytest.mark.parametrize("targets,level,scene", [
+    (["bridge", "station", "hospital"], "A2", "city"), (["trip", "train"], "A2", "trip"), (["buy", "cheese", "rice"], "A1", "shop"),
+    (["bill", "drink"], "A1", "cafe_london"), (["company", "interview"], "B1", "interview"), (["doctor", "medicine"], "A2", "doctor")])
+def test_scene_is_chosen_to_fit_the_words(targets, level, scene):
+    p = plan_session([T(t) for t in targets], level)
+    assert p.scene_id == scene and set(targets) <= set(p.roleplay_words)
+
+
+def test_bridge_never_ends_up_in_the_cafe_and_unfit_words_get_word_practice():
+    p = plan_session([T("bridge"), T("station")], "A2")
+    assert p.scene_id != "cafe_london"
+    lone = plan_session([T("zebra"), T("river")], "A1")
+    assert lone.scene_id == "word_practice" and lone.lab_words == ("zebra", "river") and not lone.roleplay_words
+    mixed = plan_session([T("trip"), T("hotel"), T("ticket")], "A2")  # hotel/ticket are not in the trip lines -> practised separately
+    assert mixed.scene_id == "trip" and set(mixed.lab_words) == {"hotel", "ticket"} and mixed.beats[-1].tests is None
+
+
+def test_scene_level_is_respected():
+    assert plan_session([T("company"), T("interview")], "A1").scene_id != "interview"  # B1 scene is never given to an A1 learner
+
+
+@pytest.mark.parametrize("scene,beat,text,ok", [
+    ("shop", 0, "bread", True), ("shop", 1, "How much is the cheese?", True), ("shop", 1, "the cheese", False), ("shop", 2, "No, thank you", True),
+    ("trip", 0, "Paris", True), ("trip", 1, "by plane", True), ("trip", 1, "I like it", False), ("trip", 2, "5 days", True), ("trip", 2, "very long", False),
+    ("city", 0, "It is near the market", True), ("city", 2, "go straight and left", True), ("doctor", 1, "yes", True), ("interview", 0, "I like your company", True), ("interview", 0, "yes", False)])
+def test_generic_judges(critic, scene, beat, text, ok):
+    assert evaluate_reply(SCENES[scene].beats[beat], text, critic.is_known_word).is_correct is ok
+
+
+def test_word_practice_beat_accepts_the_word_in_a_sentence_and_inflections(critic):
+    b = lab_beat(T("bridge"))
+    f = lambda t: evaluate_reply(b, t, critic.is_known_word)  # noqa: E731
+    assert f("I see the bridge").is_correct and not f("I see the bridge").tip and f("two bridges are old").is_correct
+    assert f("bridge").is_correct and f("bridge").tip  # the word alone: accepted with a tip
+    miss = f("I like cake")
+    assert not miss.is_correct and miss.error_type == "form"
 
 
 def test_injection_guard_and_wrapping():
@@ -111,18 +155,22 @@ def test_hint_ladder_levels():
 
 
 def session(critic_cefr="A1"):
-    return SessionState("s1", "u1", critic_cefr, "cafe_london", [TargetWord("1", "bill", .3, pos="n", gender="ct")], [])
+    s = SessionState("s1", "u1", critic_cefr, "cafe_london", [TargetWord("1", "bill", .3, pos="n", gender="ct")], [])
+    s.beats, s.plan = list(CAFE_LONDON), [b.line for b in CAFE_LONDON]
+    return s
 
 
 def wf(provider, critic, tools=None, **kw):
     forms = {s.lemma: set(s.forms) for s in lexicon_seeds()}
     from birdcoach.agent.tools import EvaluateReplyTool
 
-    tools = tools or {"evaluate_reply": EvaluateReplyTool(CAFE_LONDON, critic.is_known_word)}
+    tools = tools or {"evaluate_reply": EvaluateReplyTool(critic.is_known_word)}
     return BirdCoachWorkflow(provider, tools, critic, forms, **kw)
 
 
 async def run(w, s, text):
+    if "evaluate_reply" in w.tools:
+        w.tools["evaluate_reply"].register(s.session_id, s.beats)
     return [f async for f in w.run_turn(s, text)]
 
 
@@ -238,3 +286,17 @@ async def test_turns_carry_goal_and_informative_hints(critic):
     assert "hmm okay" in end2.text  # level 2 quotes the learner's own words
     ok = (await run(w, s, "I'd like a latte"))[-1]
     assert ok.feedback.is_correct and ok.feedback.tip and ok.goal.startswith("Ask for the bill")
+
+
+def test_authored_hints_do_not_spoil_any_remaining_beat_in_their_scene():
+    from birdcoach.agent.guards import AnswerLeakGuard
+
+    lg = AnswerLeakGuard()
+    for sc in SCENES.values():
+        answers = [b.answer for b in sc.beats if b.answer]
+        for i, b in enumerate(sc.beats):
+            later = [x.answer for x in sc.beats[i:] if x.answer]
+            for hs in b.hints.values():
+                for lvl, h in enumerate(hs, 1):
+                    assert not lg.leaks(h.say + " " + h.why, later, lvl), (sc.id, b.id, lvl, h.say)
+        assert len(answers) == len([b for b in sc.beats if b.tests])

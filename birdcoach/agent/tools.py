@@ -90,7 +90,8 @@ class SearchGrammarTool:
 
 
 class EvalIn(_Strict):
-    beat_id: str
+    session_id: str
+    beat_idx: int
     learner_text: str
 
 
@@ -102,12 +103,18 @@ class EvaluateReplyTool:
     name = "evaluate_reply"
     input_model = EvalIn
 
-    def __init__(self, beats: list[Beat], is_known: Callable[[str], bool]) -> None:
-        self.beats = {b.id: b for b in beats}
+    def __init__(self, is_known: Callable[[str], bool]) -> None:
+        self.sessions: dict[str, list[Beat]] = {}  # the beats differ per session (scene + word-practice beats)
         self.is_known = is_known
 
+    def register(self, session_id: str, beats: list[Beat]) -> None:
+        self.sessions[session_id] = beats
+
+    def forget(self, session_id: str) -> None:
+        self.sessions.pop(session_id, None)
+
     async def __call__(self, a: EvalIn) -> EvalOut:
-        return EvalOut(feedback=evaluate_reply(self.beats[a.beat_id], a.learner_text, self.is_known))
+        return EvalOut(feedback=evaluate_reply(self.sessions[a.session_id][a.beat_idx], a.learner_text, self.is_known))
 
 
 def to_targets(out: DiagnoseOut) -> list[TargetWord]:
