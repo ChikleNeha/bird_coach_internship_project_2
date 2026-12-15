@@ -116,6 +116,3 @@ Six hand written scenes: café and shop (A1), plan a trip, help a visitor in the
 - The query side of the model receives per word correct and wrong counts, a deviation from the PRD that was needed because a 40 number state cannot track exposures for thousands of words.
 - The tutor JSON field is still called `utterance_es` (a leftover name from the Spanish build) and holds the English line.
 
-## Not done
-
-Hyperparameter tuning and more learners on the real data · the scheduler fix above · a scene generator for arbitrary words (the PRD's LLM written roleplay; the natural next step with a live LLM provider) · tests of the Anthropic, OpenAI and Ollama adapters against live APIs · a teacher written lexicon, grammar notes and test sets (mine are self written) · ablations and multiple seeds on the real data · tutor evaluation on the real vocabulary · mypy cleanliness (about 24 errors) · Docker and CI · real browser visual checks.
