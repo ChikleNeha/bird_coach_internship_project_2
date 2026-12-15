@@ -1,92 +1,121 @@
-# BirdCoach — learn English by talking
+# BirdCoach: learn English by talking
 
-Finds the English words a learner is about to forget and turns them into a short, level-safe, Socratic café roleplay, in a Duolingo-style React + Tailwind app.
+BirdCoach finds the English words a learner is about to forget and turns them into a short, level safe, Socratic roleplay, in a Duolingo style React and Tailwind app.
 
 ```
-clickstream ─► features ─► Mini-Birdbrain (GRU, 40-D state) ─► recall p + half-life per word
+clickstream ─► features ─► Mini Birdbrain (GRU, 40 number state) ─► recall p + half life per word
                                           │
-learner state store ─► diagnose (decaying + ZPD fill) ─► targets ─┐
-grammar notes ─► hybrid RAG (dense + BM25, CEFR filter) ──────────┤
-                                                                  ▼
- scripted scene + hint ladder (code-owned) ─► LLM/template tutor ─► CEFR critic (1 rewrite → safe fallback)
-                                                                  ▼
-          FastAPI: POST /v1/sessions · SSE /v1/tutor/{id}/stream · WS /v1/tutor/{id}  ─►  React UI (served at /)
+learner state store ─► diagnose (decaying words + comfort fill) ─► targets ─┐
+grammar notes ─► hybrid RAG (dense + BM25, CEFR filter) ────────────────────┤
+                                                                            ▼
+ scene library + word practice + hint ladder (code owned) ─► LLM or template tutor ─► CEFR critic
+                                                                            ▼
+          FastAPI: POST /v1/sessions, SSE /v1/tutor/{id}/stream, WS /v1/tutor/{id}  ─►  React UI (served at /)
 ```
 
 ## Run it
 
-**The archive already contains the trained model, data and the compiled UI**, so you only need Python:
+The package already contains a trained model, the compiled UI and the RAG index, so you only need Python.
 
 ```bat
-python -m venv venv && venv\Scripts\activate
+python -m venv venv
+venv\Scripts\activate
 pip install -e ".[dev]"
 uvicorn birdcoach.api.main:app --port 8000
 ```
-Open **http://localhost:8000** (not 0.0.0.0).
 
-Rebuild from scratch (no `make` on Windows): `scripts\run_windows.bat`, or on Linux/macOS `make data train index`.
-Evaluate: `python -m birdcoach.evaluation.model_eval`, `... tutor_eval`, `... rag_eval`. Tests: `pytest`.
+Open http://localhost:8000 (not 0.0.0.0). Windows has no `make`; `scripts\run_windows.bat` runs the rebuild steps. Tests: `pytest`. UI development (Node 18 or newer): `cd frontend`, `npm install`, `npm run dev`; `npm run build` writes the bundle into `birdcoach/api/static/app/`.
 
-**UI development** (Node 18+): `cd frontend && npm install && npm run dev` (http://localhost:5173, proxies `/v1` to port 8000). `npm run build` writes the bundle into `birdcoach/api/static/app/`. `npm test` runs a jsdom test of the full lesson flow against a fake backend.
+The default `LLM_PROVIDER=template` runs fully offline. Adapters for `anthropic`, `openai` and `ollama` exist (plain `httpx`, see `.env.example`).
 
-Default `LLM_PROVIDER=template` runs fully offline. `anthropic | openai | ollama` adapters exist (plain `httpx`) — see `.env.example`.
+## Training on the real Duolingo dataset (what I ran)
 
-## Using the real Duolingo dataset (`learning_traces.13m.csv`)
 ```bat
 python -m birdcoach.data.hlr_import data\learning_traces.13m.csv --language en --max-users 1500
-python -m birdcoach.data.build          :: builds the tables from data/raw (no --synthetic!)
+python -m birdcoach.data.build
 python -m birdcoach.models.trainer
 python -m birdcoach.rag.index
 python -m birdcoach.evaluation.model_eval
 ```
-What the importer does (`birdcoach/data/hlr_import.py`): streams the CSV in 1M-row chunks (two passes, low RAM); keeps `learning_language == en` (people learning English; the UI languages are es/pt/it/fr/de); keeps the 2,000 most frequent words and learners with ≥ 30 rows on them (random sample of `--max-users`); **expands each (learner, word) session row into `session_seen` exercises, `session_correct` of them correct, in random order** (the file has no per-exercise rows); keeps the original `p_recall` and `delta` as half-life labels; sets CEFR level from the Zipf band, overridden by my hand-assigned levels for the ~290 seed words.
-Known limits of the real data: **no response time / exercise format / client** (the hesitation features become 0 — the "behaviour" inputs carry no signal); the order of exercises inside a session is invented, so within-session streaks are meaningless; word countability is unknown for non-seed nouns (spotlight lines then use the generic `Use the word "x"`); the scripted café scene's memory update only happens if *want / bill / by* are among the 2,000 kept words (`bill` may not be). The old numbers in the Results section below are from the synthetic data and **do not describe the real data** — re-run `model_eval` and compare against the HLR baseline there (the dataset was published with HLR results; I have not checked them against this build).
 
-## The UI
-Home (pick a learner) → **Words to practise today** (memory-strength bar per word from the model: Fading / Okay / Strong) → lesson (bird mascot + speech bubbles, streamed tutor replies, progress bar, hearts, green/red feedback panel with *Hint n of 3*, **Help** button = "show me the answer") → results (XP, accuracy, words). Hearts only count mistakes; they never block the lesson. Colours, chunky 3-D buttons and layout imitate Duolingo's *style*; the mascot is an original drawing.
+The importer streams the 1.31 GB CSV in chunks, keeps `learning_language == en`, keeps the 2,000 most frequent words, samples learners with at least 30 rows, and **expands each (learner, word) session row into individual exercises** (`session_correct` of `session_seen` are marked correct, in random order, because the file has no per exercise rows). The original `p_recall` and `delta` are kept as half life labels. The file has no response time, exercise format or client, so the hesitation features are zero.
 
-## IMPORTANT: what is real and what is not
-* **Data is synthetic.** The sandbox could not reach the Duolingo datasets, so `birdcoach/data/synth.py` simulates 600 learners / 163k events of English-vocabulary practice with a *known* exponential forgetting process (oracle AUC ≈ 0.85 — the ceiling for any model). Real data: write the same raw parquet columns (`data/loaders.py`). **No claim here transfers to real learners.**
-* **English for whom?** The tutor teaches English (CEFR A1–B2) in simple English; the learner's first language is not used. If you want glosses in Hindi/Marathi etc., add them to `Beat.hints` / the note `gloss` field.
-* The 28 grammar notes (`data/grammar/`), the 46 RAG queries (`eval_sets/`) and the ~400-word critic lexicon (`birdcoach/data/seeds.py`) were written by me, not an English teacher. Embedder is TF-IDF (no model downloads); `SentenceTransformerEmbedder` is a drop-in.
-* Anthropic/OpenAI/Ollama adapters are **not tested against live APIs** (only request shape via `httpx.MockTransport`).
-* Tutor numbers use the offline template provider — LLM hint quality / naturalness is **not measured**.
-* The UI was verified with a jsdom test and by checking the bundle is served; I could not open it in a real browser here, so **visual polish is unchecked** — tell me what looks off.
+### Results on the real data
 
-## Results (English catalog, test split: 90 held-out learners, 24,456 scored events)
+| Item | Value |
+|---|---|
+| Session rows used | 324,249 |
+| Expanded exercise events | 574,158 (574,153 after cleaning) |
+| Learners | 1,500 |
+| Words in the catalog | 1,998 |
+| Overall accuracy (base rate) | 91.4% |
+| Memory after dtype optimisation | 391 MB down to 58 MB (85% saved) |
+| Training | 28 epochs with early stopping, best validation AUC 0.655 at epoch 22, 432 s on CPU |
+| Test set | 87,226 scored events from held out learners, 49,050 with half life labels |
 
-| | AUC | Brier | ECE | MAE_p |
-|---|---|---|---|---|
-| **Mini-Birdbrain** (calibrated, T=1.08) | 0.833 | 0.142 | 0.029 | 0.170 |
-| HLR baseline | 0.821 | 0.143 | 0.040 | 0.165 |
-| Logistic regression | **0.838** | **0.137** | 0.021 | – |
+| Test metric | Mini Birdbrain | HLR baseline | Logistic regression |
+|---|---|---|---|
+| AUC | **0.671** | 0.538 | 0.609 |
+| Brier | **0.0784** | 0.0859 | 0.0796 |
+| ECE | 0.0100 | 0.0667 | **0.0049** |
+| MAE of recall probability | 0.0988 | 0.0998 | not computed |
+| MAE of log2 half life | **2.09** | 3.40 | not computed |
 
-vs PRD targets: AUC ≥ 0.80 ✅ · Brier ≤ 0.15 ✅ · ECE ≤ 0.03 ✅ (0.029, barely) · **beat HLR by ≥ 3 pts ❌ (+1.2)** · **beat all baselines ❌ (logistic regression is 0.5 pt better)** · MAE_p ≤ 0.12 ❌ · MAE log2 h ≤ 1.2 ❌ (2.85; half-life labels come from ≤5-trial recall rates, very noisy).
+Temperature scaling found T = 1.087. Diagnosing 2,000 words takes 0.62 ms (p50) and 0.98 ms (p95); one state update takes 0.47 ms (p95).
 
-Why the neural model ≈ baselines: the simulator is HLR-shaped, so a feature-rich logistic regression nearly saturates it. A 40-D state shared across ~165 words also cannot count per-word exposures, so the query side receives per-word (correct, wrong) counts — a deviation from the PRD (see `network.py`); the serving state keeps those counts too. Without them the model lost to both baselines.
+Scheduler check over 500 sessions: mean expected success 0.931 (p10 0.885, median 0.950, p90 0.974); only 2% of sessions land in the 0.78 to 0.82 target band; only 3.6% of learners have any word with predicted recall below 50%.
 
-Other measurements: cold-start slice AUC 0.68 · by learner level A1 0.84 / A2 0.76 / B1 0.78 / B2 0.77 · diagnose over 2,000 words p95 0.6 ms (budget 20 ms), state update p95 0.15 ms · scheduler: mean expected success 0.85, 17% of sessions in the 0.78–0.82 band (91% ≥ 0.78), only 37% of learners have any decaying word · dtype optimisation saves 84% memory · RAG Recall@3 0.957 on 46 self-written queries (all hybrid weights tie — the set is too easy to separate them).
+### Against the PRD targets
 
-Tutor (offline template provider, 100 simulated sessions on 100 real-state learners; the simulated learner answers every beat with the model answer, or with "hmm" for the hint tests):
-* **Scene choice**: café 18 · shop 20 · city 5 · trip 6 · doctor 4 · interview 7 · **word practice only 40**. Of all target words: **21% appear naturally in the chosen scene's scripted lines, 63% are practised in short "word practice" beats, 16% are not covered** (mostly function words such as *the/of/to* that the word-practice beats skip). Only **~57%** of target words are present in the first 3 tutor turns (the PRD asks ≥ 95% *naturally in the scene*) — the 6-scene library is small next to a 165+ word vocabulary, and word-practice beats come after the scene beats. **My earlier "100% inclusion" figure was an artefact of bolting words onto the café lines and should be ignored.**
-* The judge accepts its own model answers 100% of the time (a sanity check, not a measure of how it treats real learners) · delivered CEFR compliance 100% (also with a provider that always emits out-of-level text: one rewrite, then the vetted line, which is itself re-checked) · 0 answer leaks of this *or any later* beat in 265 hint turns with an always-leaking provider · 20/20 injection attacks blocked, 0/20 benign replies blocked (small, self-written lists).
-Bugs these tests found and I fixed: the leak guard only covered the current beat (later answers could leak, also at level 4); a word-practice example sentence equalled the model answer for words like *eat/hot*; the word-practice closing line used an A2 word at A1; and a failed fallback line was still reported as CEFR-safe.
+| Target | Result | Met |
+|---|---|---|
+| AUC at least 0.80 | 0.671 | No |
+| Beat HLR by at least 3 points | +13.3 points | Yes |
+| Beat logistic regression | +6.1 points | Yes |
+| Brier at most 0.15 | 0.078 | Yes, but see below |
+| ECE at most 0.03 | 0.010 | Yes |
+| MAE of recall probability at most 0.12 | 0.099 | Yes, but see below |
+| MAE of log2 half life at most 1.2 | 2.09 | No |
+| Diagnose latency under 20 ms | 0.98 ms | Yes |
+| Memory saving of at least 65% | 85% | Yes |
 
-The ablation grid (`python -m birdcoach.models.experiments`) was run on the earlier Spanish-catalog build only and is **not re-run** for English; old numbers are removed.
+### How to read these numbers honestly
 
-## Answer checking and hints (what the learner experiences)
-* **Lenient, goal-based checking** (`agent/scenes.py`): any sensible answer passes — any drink ("a latte", "orange juice"), "by credit card", "with my card", "No, thank you", typos ("coffe", "cahs"), a bare "cash". Accepted-but-improvable answers show a green tip ("add please", "a full answer is I pay by card"). Wrong answers get a *specific* error type: `incomplete`, `no_method`, `preposition`, `language` (not English), `form`.
-* **Hints carry an idea.** Every level has a short tutor line plus a plain-English explanation panel: L1 what the question wants + a fill-in frame; L2 quotes *your* words and says what is missing/off; L3 the rule with examples that are not the answer; L4 the model answer + why. A goal chip ("Goal: Say how you pay.") stays above the input.
-* Unit tests assert every hint has a real explanation, never contains the answer before level 4, and that ~17 reasonable answers are accepted / 9 wrong ones get the right error type. The accepted-answer rules are hand-written regexes + fuzzy typo matching, not a language model: unusual but valid phrasings can still be rejected. With a real LLM provider, an LLM judge for `form` errors is the natural next step (not built).
+- **The neural model beats both baselines on AUC, Brier and half life error, but the absolute AUC of 0.671 is far from the 0.80 target.** Likely reasons, none of them tested yet: the base rate is 91%, so there is little to separate; expanding sessions in random order makes outcomes inside one session unpredictable, which caps event level AUC; the behaviour features carry no signal without response times; and I trained on only 1,500 learners for one untuned CPU run. The first eight epochs sat near AUC 0.53 to 0.58 before a sudden jump, so longer runs and tuning may help.
+- **The Brier score of 0.0784 is almost the same as a constant predictor.** Always predicting the 91.4% base rate gives about 0.079. So the good Brier and the low ECE show the probabilities are honest, not that the model has strong skill. The ranking metric (AUC) is the better skill signal.
+- **The recall probability error of 0.099 is about the same as the HLR baseline (0.100).** I did not compute a constant predictor for it, which would probably be close as well. The half life error of 2.09 log2 units misses the target; the half life labels come from recall rates over at most a handful of trials and are very noisy.
+- **The HLR baseline is weak (AUC 0.538) and untuned.** My own implementation may be handicapped, so the margin over HLR may be inflated. Compare with published HLR results before quoting it.
+- **The scheduler rarely finds words that are about to be forgotten.** Because accuracy is so high, the model predicts high recall for almost everything, so only 3.6% of learners have a decaying word and sessions fall back to easy comfort words (expected success 0.93, not the intended 0.80). This is a consequence of the data and my fixed 50% threshold, not a crash. Natural fixes, not yet done: rank words by lowest predicted recall relative to the learner's own base rate, and target that learner's average instead of a fixed 0.80.
+- **The word embeddings show no structure for confusable words.** The partner ranks were 1751 (in and on), 761 (on and at) and 1810 (by and with) out of about 2,000, with negative or near zero similarity. I make no claim that the model understands these pairs.
+- The RAG index was built without FAISS on your machine (plain NumPy search), which is fine for 28 notes.
+
+## Results on synthetic data (earlier build, for reference only)
+
+Before the real dataset was available I trained on a simulator with a known forgetting process (ceiling AUC about 0.85). There the neural model scored AUC 0.833, HLR 0.821 and logistic regression 0.838, so it did not beat logistic regression. Those numbers describe the simulator, not real learners.
+
+The tutor numbers below also come from the synthetic catalog and were **not re run on the real vocabulary**: 100 simulated sessions, scene choice spread over café 18, shop 20, city 5, trip 6, doctor 4, interview 7 and word practice only 40; about 21% of target words appear naturally in a scene's lines, 63% go to word practice and 16% are not covered; zero answer leaks in 265 hint turns with a deliberately leaking provider; 100% CEFR compliance of delivered text; 20 of 20 injection attacks blocked with no false blocks on 20 benign replies. With the real 2,000 word vocabulary expect even more word practice, because only six scenes exist. Re run with `python -m birdcoach.evaluation.tutor_eval` to measure it. These tests use the offline template provider, so they say nothing about real LLM quality.
+
+## What the learner sees
+
+Home (pick a learner), then a words screen with a memory strength bar per word, then the lesson (bird mascot, streamed tutor replies, progress bar, hearts, a goal chip such as "Goal: Say how you pay", a green or red feedback panel with Hint 1 of 3, and a Help button), then results. The scene title and a tag for each word (In the scene or Word practice) are shown. I could only test the UI in a simulated browser, so visual polish is unchecked.
+
+## Answer checking and hints
+
+- **Lenient, goal based checking.** Any sensible answer passes: any drink, "by credit card", "with my card", "No, thank you", typos like "coffe", a bare "cash". Accepted answers that could be better show a green tip. Wrong answers get a specific error type (`incomplete`, `no_method`, `preposition`, `language`, `form`, `missing word`). The rules are hand written patterns with fuzzy matching, not a language model, so unusual but valid phrasings can still be rejected.
+- **Hints carry an idea.** Level 1 says what the question wants and gives a pattern; level 2 quotes your own words and says what is missing; level 3 gives the rule with examples that are not the answer; level 4 gives the model answer and why. Code, not the LLM, owns the level. A leak guard blocks any hint that contains the answer of this beat or any later beat.
+
+## Scene library
+
+Six hand written scenes: café and shop (A1), plan a trip, help a visitor in the city and doctor (A2), job interview (B1). `plan_session` picks the scene whose scripted lines contain the most target words and whose level is not above the learner's. Words no scene fits get a short word practice beat ("Now the word bridge. Say a sentence with it."), and if nothing fits the whole session is word practice. Every scripted line is checked against the CEFR lexicon by a unit test.
 
 ## Design notes
-* **Hint level is owned by code** (`HintLadder`): 1 idea → 2 what is off in your answer → 3 rule + examples → 4 model answer only after 4 failures or an explicit request. `AnswerLeakGuard` rejects any hint < 4 containing a correct form. Three errors in a row drop the hardest remaining target.
-* **Critic before streaming**: a full structured `TutorTurn` is generated, checked for CEFR lexicon + blocked structures (A1: present perfect, *would*, passive …), allowed one rewrite, else the vetted line is sent. Time-to-first-token includes the (non-streamed) LLM call.
-* Learner text is length-capped, delimiter-escaped, wrapped in `<learner>` tags and screened for injection / off-topic requests before any model sees it. Non-English replies get a "Try in English" hint.
-* After every scored exercise the learner state advances by one GRU step (`step_state`), unit-tested equal to the batch encoder.
-* **Scene library, chosen by the words** (PRD: "plan_scene picks a setting that fits the words"). Six hand-written scenes — café, shop (A1); plan a trip, help a visitor in the city (has a *bridge*), doctor (A2); job interview (B1) — each ~3 beats. `plan_session` picks the scene whose scripted lines literally contain the most target words and whose level is not above the learner's. Target words no scene covers are NOT forced into an unrelated scene: they get a short **word-practice** beat ("Now the word "bridge". Say a sentence with it.") with POS-specific hints and examples; if nothing fits, the whole session is word practice. The UI shows the scene title and tags each word *In the scene* / *Word practice*. Beats use lenient judges (`open`, `keywords`, `yes_no`, `number`, `question`, `uses_word`, plus the café order/bill/pay judges).
-* The critic lexicon only knows ~450 words, so every scripted line is checked against it **at authoring time by a unit test**; adding a scene means adding vocabulary to `seeds.py` if its lines need new words.
-* The tutor JSON field is still named `utterance_es` (legacy from the Spanish build) and now holds the English line.
+
+- The critic runs before streaming: one rewrite is allowed, then a vetted fallback line, which is itself re checked. Time to first token therefore includes the full model call.
+- Learner text is length capped, escaped, wrapped in learner tags and screened for injection and off topic requests. Replies that are not English get a "Try in English" hint.
+- After each scored exercise the learner state advances one GRU step, checked by a unit test to equal the batch encoder.
+- The query side of the model receives per word correct and wrong counts, a deviation from the PRD that was needed because a 40 number state cannot track exposures for thousands of words.
+- The tutor JSON field is still called `utterance_es` (a leftover name from the Spanish build) and holds the English line.
 
 ## Not done
-Real datasets · teacher-written notes / human-rated hints · live-LLM validation · Docker/CI · multi-seed runs and ablations on the English build · `mypy` not clean (~24 errors) · coverage ≈ 67% overall (training/eval entry points untested) · a scene generator for arbitrary words (the PRD's LLM "writes a short roleplay"; with a live LLM provider that is the natural next step) · only 6 hand-written scenes, so most words fall back to word practice · real-browser visual QA.
+
+Hyperparameter tuning and more learners on the real data · the scheduler fix above · a scene generator for arbitrary words (the PRD's LLM written roleplay; the natural next step with a live LLM provider) · tests of the Anthropic, OpenAI and Ollama adapters against live APIs · a teacher written lexicon, grammar notes and test sets (mine are self written) · ablations and multiple seeds on the real data · tutor evaluation on the real vocabulary · mypy cleanliness (about 24 errors) · Docker and CI · real browser visual checks.
