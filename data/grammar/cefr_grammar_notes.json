@@ -1,0 +1,464 @@
+[
+ {
+  "note_id": "GR-A1-001",
+  "cefr_level": "A1",
+  "skill_id": "prepositions",
+  "title": "In, on, at, with, by: small words, big meaning",
+  "rule": "Use 'in' for places inside (in London), 'on' for surfaces and days (on the table, on Monday), 'at' for points and times (at the door, at 5 o'clock). Use 'with' for tools/companions and 'by' for the way you travel or pay: pay by card, pay with cash.",
+  "examples": [
+   "I pay by card.",
+   "I live in a small city.",
+   "The cup is on the table."
+  ],
+  "l1_pitfall": "Many languages use one small word for all of these; English chooses a different one for each idea. Learn them in chunks: by card, on the table, at home.",
+  "socratic_prompts": [
+   "Is it a place, a surface or a point in time?",
+   "Are you paying with something, or by some method?"
+  ],
+  "blocked_above_level": [
+   "conditionals"
+  ]
+ },
+ {
+  "note_id": "GR-A1-002",
+  "cefr_level": "A1",
+  "skill_id": "to_be",
+  "title": "To be: am, is, are",
+  "rule": "Use 'am' with I, 'is' with he/she/it and 'are' with you/we/they: I am Ana. She is tall. They are friends. English always needs the verb, even for jobs and ages: I am 20.",
+  "examples": [
+   "I am a student.",
+   "The coffee is hot.",
+   "We are at the cafe."
+  ],
+  "l1_pitfall": "Some languages drop the verb 'be'; English never does. Say it out loud: who is the subject? Which form matches?",
+  "socratic_prompts": [
+   "Who is the subject: I, he/she/it, or you/we/they?",
+   "Which form of be matches that subject?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-003",
+  "cefr_level": "A1",
+  "skill_id": "present_simple",
+  "title": "Present simple: habits and facts",
+  "rule": "Use the base verb for I/you/we/they and add -s for he/she/it: I drink tea. She drinks tea. Questions and negatives use do/does: Do you want milk? He does not want milk.",
+  "examples": [
+   "I want a coffee.",
+   "She likes cake.",
+   "Do you speak English?"
+  ],
+  "l1_pitfall": "Learners forget the -s on he/she/it, or add -s to every person. After does the verb stays in its base form.",
+  "socratic_prompts": [
+   "Who is doing the action? Does that need -s?",
+   "After 'does', do we add -s again?"
+  ],
+  "blocked_above_level": [
+   "present_perfect"
+  ]
+ },
+ {
+  "note_id": "GR-A1-004",
+  "cefr_level": "A1",
+  "skill_id": "articles",
+  "title": "A, an and the",
+  "rule": "Use 'a' before a consonant sound and 'an' before a vowel sound: a coffee, an apple. Use 'the' for something we both know: the bill, the table. Do not use 'a' with uncountable nouns: some water, not a water.",
+  "examples": [
+   "I want a cake.",
+   "An orange, please.",
+   "The bill, please."
+  ],
+  "l1_pitfall": "Many languages have no articles, so they are skipped. English needs one before most singular countable nouns.",
+  "socratic_prompts": [
+   "Does the next sound start with a vowel sound?",
+   "Do both of us know which one it is?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-005",
+  "cefr_level": "A1",
+  "skill_id": "plural_nouns",
+  "title": "Plural nouns",
+  "rule": "Add -s to make most plurals: cake -> cakes. Add -es after s, x, ch, sh: sandwich -> sandwiches. Change consonant + y to -ies: city -> cities. Some are irregular: man -> men, woman -> women.",
+  "examples": [
+   "two cakes",
+   "three sandwiches",
+   "two women"
+  ],
+  "l1_pitfall": "Do not add -s to irregular plurals (not mans), and remember the spelling changes.",
+  "socratic_prompts": [
+   "Does the word end in s, x, ch, sh or consonant + y?",
+   "Is it one of the irregular words?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-006",
+  "cefr_level": "A1",
+  "skill_id": "countable_uncountable",
+  "title": "Countable and uncountable nouns",
+  "rule": "You can count some nouns (one cake, two cakes). Others are not counted: water, milk, coffee, money. Say some water or a cup of tea, not a water or two milks (unless you mean cups or glasses).",
+  "examples": [
+   "I want some water.",
+   "Do you want a cake?",
+   "How much money?"
+  ],
+  "l1_pitfall": "Check if you can count it with a number. If not, use 'some' or a container word: a glass of water.",
+  "socratic_prompts": [
+   "Can you put a number before this word?",
+   "Can you use 'a cup of' or 'some' instead?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-007",
+  "cefr_level": "A1",
+  "skill_id": "questions_basic",
+  "title": "Question words",
+  "rule": "What = which thing, who = which person, where = place, when = time, how = way, how much / how many = quantity. Use do/does before the subject: What do you want? Where does she live?",
+  "examples": [
+   "What do you want?",
+   "How much is it?",
+   "Where is the bank?"
+  ],
+  "l1_pitfall": "Do not forget do/does in present simple questions.",
+  "socratic_prompts": [
+   "Which question word asks about price?",
+   "Do we need do or does here?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-008",
+  "cefr_level": "A1",
+  "skill_id": "numbers",
+  "title": "Numbers and prices",
+  "rule": "one, two, three ... ten, twenty, thirty, one hundred. Prices: It is three dollars. It costs five dollars.",
+  "examples": [
+   "It is three dollars.",
+   "Two coffees, please."
+  ],
+  "l1_pitfall": "Say prices with 'dollars' (plural) after numbers above one.",
+  "socratic_prompts": [
+   "Is the number more than one? Which ending does dollar take?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-009",
+  "cefr_level": "A1",
+  "skill_id": "greetings",
+  "title": "Greetings and polite words",
+  "rule": "Hello, hi, good morning. Use please and thank you to be polite: A coffee, please. Thank you!",
+  "examples": [
+   "Hello! Good morning.",
+   "A tea, please.",
+   "Thank you."
+  ],
+  "l1_pitfall": "In English, a request without 'please' can sound rude.",
+  "socratic_prompts": [
+   "What small word makes a request polite?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-010",
+  "cefr_level": "A1",
+  "skill_id": "vocab_food_cafe",
+  "title": "Ordering in a cafe",
+  "rule": "Say what you want with I want ... or Can I have ... Add please. Ask for the bill: The bill, please.",
+  "examples": [
+   "I want a coffee, please.",
+   "Can I have the bill?"
+  ],
+  "l1_pitfall": "Keep it short and polite: a drink word + please.",
+  "socratic_prompts": [
+   "How do you ask politely for the bill?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-011",
+  "cefr_level": "A1",
+  "skill_id": "vocab_food_market",
+  "title": "Shopping words",
+  "rule": "Ask the price with How much is it? or How much are they? Use is for one thing and are for many.",
+  "examples": [
+   "How much is the cheese?",
+   "How much are the apples?"
+  ],
+  "l1_pitfall": "Match is/are to the thing you buy.",
+  "socratic_prompts": [
+   "Is the thing you buy one or many?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-012",
+  "cefr_level": "A1",
+  "skill_id": "adjectives",
+  "title": "Adjectives before nouns",
+  "rule": "Adjectives go before the noun and never change: a big house, two big houses. After be they come after the verb: The coffee is hot.",
+  "examples": [
+   "a small cup",
+   "The tea is cold."
+  ],
+  "l1_pitfall": "Do not put adjectives after the noun and do not add -s to them.",
+  "socratic_prompts": [
+   "Where does the adjective go: before or after the noun?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-013",
+  "cefr_level": "A1",
+  "skill_id": "pronouns",
+  "title": "Pronouns: I/me, he/him, she/her",
+  "rule": "Use I, you, he, she, it, we, they before a verb; use me, you, him, her, it, us, them after a verb or preposition: She helps me. This is for them.",
+  "examples": [
+   "She sees him.",
+   "Give it to us."
+  ],
+  "l1_pitfall": "Do not use subject pronouns after verbs (not 'she sees he').",
+  "socratic_prompts": [
+   "Is the word before the verb or after it?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A1-014",
+  "cefr_level": "A1",
+  "skill_id": "modals_can",
+  "title": "Can: ability and polite requests",
+  "rule": "Use can + base verb: I can swim. Can I have a coffee? Never add -s or to after can.",
+  "examples": [
+   "I can speak English.",
+   "Can I have water?"
+  ],
+  "l1_pitfall": "Say 'can swim', not 'can to swim' or 'cans swim'.",
+  "socratic_prompts": [
+   "What form of the verb follows can?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A2-001",
+  "cefr_level": "A2",
+  "skill_id": "past_simple",
+  "title": "Past simple",
+  "rule": "Add -ed to regular verbs: I walked. Irregular verbs change: go -> went, have -> had, buy -> bought. Use did + base verb in questions and negatives: Did you go? I did not go.",
+  "examples": [
+   "Yesterday I visited a hotel.",
+   "We bought two tickets."
+  ],
+  "l1_pitfall": "After did the verb stays in the base form (did go, not did went).",
+  "socratic_prompts": [
+   "Is the time finished (yesterday, last week)?",
+   "Is the verb regular or irregular?"
+  ],
+  "blocked_above_level": [
+   "present_perfect"
+  ]
+ },
+ {
+  "note_id": "GR-A2-002",
+  "cefr_level": "A2",
+  "skill_id": "future_going_to",
+  "title": "Going to for plans",
+  "rule": "Use be + going to + base verb for plans: I am going to travel tomorrow.",
+  "examples": [
+   "We are going to eat.",
+   "She is going to pay."
+  ],
+  "l1_pitfall": "Do not drop 'be': I am going to, not I going to.",
+  "socratic_prompts": [
+   "Which form of be do you need?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A2-003",
+  "cefr_level": "A2",
+  "skill_id": "comparatives",
+  "title": "Comparatives",
+  "rule": "Short adjectives take -er: cheap -> cheaper. Long adjectives use more: more expensive. Use than: This hotel is cheaper than that one.",
+  "examples": [
+   "The train is faster than the bus.",
+   "It is more expensive than the bus."
+  ],
+  "l1_pitfall": "Do not use both more and -er (not more cheaper).",
+  "socratic_prompts": [
+   "Is the adjective short or long?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A2-004",
+  "cefr_level": "A2",
+  "skill_id": "there_is_are",
+  "title": "There is / there are",
+  "rule": "Use there is with one or uncountable nouns and there are with many: There is a bank near here. There are two hotels.",
+  "examples": [
+   "There is a station.",
+   "There are three rooms."
+  ],
+  "l1_pitfall": "Do not use 'it has' for existence.",
+  "socratic_prompts": [
+   "Is the noun one or many?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A2-005",
+  "cefr_level": "A2",
+  "skill_id": "adverbs_frequency",
+  "title": "Adverbs of frequency",
+  "rule": "always, usually, sometimes, never go before the main verb but after be: I always drink tea. She is never late.",
+  "examples": [
+   "I never eat meat."
+  ],
+  "l1_pitfall": "Place the adverb before the verb (not 'I drink always').",
+  "socratic_prompts": [
+   "Is the verb 'be' or another verb?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-A2-006",
+  "cefr_level": "A2",
+  "skill_id": "have_to",
+  "title": "Have to and should",
+  "rule": "Use have to for obligation: I have to pay. Use should for advice: You should see a doctor.",
+  "examples": [
+   "I have to wait."
+  ],
+  "l1_pitfall": "Do not add -s after should.",
+  "socratic_prompts": [
+   "Is it a rule or advice?"
+  ],
+  "blocked_above_level": [
+   "conditionals"
+  ]
+ },
+ {
+  "note_id": "GR-B1-001",
+  "cefr_level": "B1",
+  "skill_id": "present_perfect",
+  "title": "Present perfect",
+  "rule": "Use have/has + past participle for experience or recent news linked to now: I have visited Paris. She has lost her key.",
+  "examples": [
+   "I have been to London."
+  ],
+  "l1_pitfall": "Do not use it with finished times like yesterday.",
+  "socratic_prompts": [
+   "Is the time finished or still connected to now?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-B1-002",
+  "cefr_level": "B1",
+  "skill_id": "past_continuous",
+  "title": "Past continuous",
+  "rule": "Use was/were + -ing for an action in progress in the past: I was waiting when it rained.",
+  "examples": [
+   "We were eating."
+  ],
+  "l1_pitfall": "Remember the -ing form.",
+  "socratic_prompts": [
+   "What was in progress?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-B1-003",
+  "cefr_level": "B1",
+  "skill_id": "conditionals_first",
+  "title": "First conditional",
+  "rule": "If + present simple, will + base verb: If it rains, I will stay home.",
+  "examples": [
+   "If you pay, I will help."
+  ],
+  "l1_pitfall": "Do not use will after if.",
+  "socratic_prompts": [
+   "Which clause has the if?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-B1-004",
+  "cefr_level": "B1",
+  "skill_id": "connectors",
+  "title": "Connectors: although, while, however",
+  "rule": "Although = but still; while = at the same time; however = but (in a new sentence).",
+  "examples": [
+   "Although it is cheap, it is good."
+  ],
+  "l1_pitfall": "Use a comma after however at the start of a sentence.",
+  "socratic_prompts": [
+   "Is it a contrast or two things at once?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-B1-005",
+  "cefr_level": "B1",
+  "skill_id": "passive_voice",
+  "title": "Passive voice",
+  "rule": "Use be + past participle when the action matters more than who does it: The bill is paid.",
+  "examples": [
+   "The room is cleaned every day."
+  ],
+  "l1_pitfall": "Do not forget the form of be.",
+  "socratic_prompts": [
+   "Who or what receives the action?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-B2-001",
+  "cefr_level": "B2",
+  "skill_id": "conditionals_second_third",
+  "title": "Second and third conditionals",
+  "rule": "Second: if + past, would + base verb (imaginary present). Third: if + had + participle, would have + participle (imaginary past).",
+  "examples": [
+   "If I had time, I would travel."
+  ],
+  "l1_pitfall": "Do not use would in the if-clause.",
+  "socratic_prompts": [
+   "Is the situation imaginary?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-B2-002",
+  "cefr_level": "B2",
+  "skill_id": "reported_speech",
+  "title": "Reported speech",
+  "rule": "Move the verb one step back: 'I am tired' -> She said she was tired.",
+  "examples": [
+   "He said he was late."
+  ],
+  "l1_pitfall": "Change the pronouns and time words as well.",
+  "socratic_prompts": [
+   "What tense was the original?"
+  ],
+  "blocked_above_level": []
+ },
+ {
+  "note_id": "GR-B2-003",
+  "cefr_level": "B2",
+  "skill_id": "relative_clauses",
+  "title": "Relative clauses",
+  "rule": "Use who for people, which for things and that for both: The waiter who helped me was kind.",
+  "examples": [
+   "The hotel that we chose was cheap."
+  ],
+  "l1_pitfall": "Do not repeat the pronoun: not 'the man who he helped'.",
+  "socratic_prompts": [
+   "Is it a person or a thing?"
+  ],
+  "blocked_above_level": []
+ }
+]

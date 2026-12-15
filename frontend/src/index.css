@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply font-sans text-eel antialiased; -webkit-tap-highlight-color: transparent; }
+::selection { background: #d7ffb8; }

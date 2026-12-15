@@ -1,0 +1,19 @@
+{
+  "hidden": 40,
+  "rnn": "gru",
+  "lam": 0.3,
+  "huber_delta": 1.0,
+  "cons_weight": 0.0,
+  "use_behaviour": true,
+  "epochs": 40,
+  "batch_size": 32,
+  "lr": 0.008,
+  "weight_decay": 0.01,
+  "warmup_steps": 60,
+  "patience": 6,
+  "grad_clip": 1.0,
+  "max_len": 200,
+  "seed": 7,
+  "n_lex": 1998,
+  "n_skill": 16
+}

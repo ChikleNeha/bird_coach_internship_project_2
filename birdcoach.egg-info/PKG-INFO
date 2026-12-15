@@ -1,0 +1,32 @@
+Metadata-Version: 2.4
+Name: birdcoach
+Version: 1.0.0
+Summary: Memory-aware deep knowledge tracing + Socratic roleplay tutor (Spanish for English speakers)
+Requires-Python: >=3.11
+Requires-Dist: pandas>=2.2
+Requires-Dist: numpy
+Requires-Dist: pyarrow
+Requires-Dist: scikit-learn
+Requires-Dist: torch>=2.2
+Requires-Dist: pydantic>=2
+Requires-Dist: pydantic-settings
+Requires-Dist: fastapi
+Requires-Dist: uvicorn
+Requires-Dist: sse-starlette
+Requires-Dist: httpx
+Requires-Dist: structlog
+Requires-Dist: rank-bm25
+Requires-Dist: pyyaml
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: pytest-asyncio; extra == "dev"
+Requires-Dist: pytest-cov; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
+Requires-Dist: mypy; extra == "dev"
+Requires-Dist: types-PyYAML; extra == "dev"
+Provides-Extra: rag
+Requires-Dist: faiss-cpu; extra == "rag"
+Provides-Extra: nlp
+Requires-Dist: spacy; extra == "nlp"
+Requires-Dist: sentence-transformers; extra == "nlp"
+Requires-Dist: wordfreq; extra == "nlp"

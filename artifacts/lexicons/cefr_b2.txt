@@ -1,0 +1,17 @@
+achieve	achieve
+achievement	achievement
+achievements	achievement
+achieves	achieve
+develop	develop
+development	development
+develops	develop
+essential	essential
+field	field
+fields	field
+range	range
+ranges	range
+require	require
+requires	require
+suggest	suggest
+suggests	suggest
+sustainable	sustainable

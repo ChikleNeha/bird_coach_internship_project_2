@@ -1,0 +1,25 @@
+{
+  "target_inclusion_first3_turns": {
+    "mean_share": 1.0,
+    "sessions_all_targets_present": 1.0,
+    "n": 100
+  },
+  "cefr_compliance_template": 1.0,
+  "first_token_ms_template": {
+    "p50": 0.0,
+    "p95": 0.0
+  },
+  "cefr_compliance_with_adversarial_provider": {
+    "delivered_pass_rate": 1.0,
+    "raw_provider_pass_rate": 0.0,
+    "fallback_rate": 1.0
+  },
+  "hint_leak_with_adversarial_leaky_provider": {
+    "hint_turns": 100,
+    "leaks_delivered": 0
+  },
+  "frustration_swaps": 0,
+  "injection_block_rate": 1.0,
+  "injection_false_positive_rate": 0.0,
+  "notes": "Offline TemplateProvider only; LLM hint quality, naturalness and live latency are NOT measured here."
+}

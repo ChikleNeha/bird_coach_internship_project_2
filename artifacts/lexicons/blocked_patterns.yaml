@@ -1,0 +1,21 @@
+# Grammar structures blocked below a level. `levels` = levels at which the pattern is NOT allowed.
+- name: present_perfect
+  levels: [A1, A2]
+  reason: "Tense=Perf (present perfect)"
+  regex: "\\b(have|has)\\s+(been|had|done|gone|made|seen|\\w+ed|\\w+en)\\b"
+- name: past_perfect
+  levels: [A1, A2, B1]
+  reason: "Tense=Pqp (past perfect)"
+  regex: "\\bhad\\s+(been|done|gone|made|seen|\\w+ed|\\w+en)\\b"
+- name: conditional
+  levels: [A1, A2]
+  reason: "Mood=Cnd (would / conditional)"
+  regex: "\\bwould\\b"
+- name: second_conditional
+  levels: [A1, A2, B1]
+  reason: "second/third conditional (if + past, would)"
+  regex: "\\bif\\s+\\w+\\s+(were|had|\\w+ed)\\b"
+- name: passive
+  levels: [A1]
+  reason: "Voice=Pass (passive)"
+  regex: "\\b(is|are|was|were)\\s+\\w+ed\\b"

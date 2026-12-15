@@ -1,0 +1,10 @@
+.env
+data/raw/
+data/processed/
+__pycache__/
+.pytest_cache/
+.coverage
+venv
+./venv
+frontend/node_modules
+data/learning_traces.13m.csv
